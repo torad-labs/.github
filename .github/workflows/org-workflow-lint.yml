@@ -36,6 +36,13 @@ on:
 permissions:
   contents: read
 
+# Git gives up on a transfer that stays under 1 MB/s for 30 s, and checkout then tries
+# again, up to three times. A checkout here takes about 11 s, but on 2026-12-28 and
+# 2026-12-29 one hung until the job's 10-minute limit; the second blocked a merge.
+env:
+  GIT_HTTP_LOW_SPEED_LIMIT: 1000000
+  GIT_HTTP_LOW_SPEED_TIME: 30
+
 concurrency:
   group: org-workflow-lint-${{ github.repository }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
